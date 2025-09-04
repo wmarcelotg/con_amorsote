@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Para mi amor Mary 💖</title>
+  <meta name="description" content="Un viaje romántico por palabras que nacen del corazón para Mary." />
+  <style>
+    /* Reset básico */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffe0ec, #ffc3a0);
+      color: #4a4a4a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: #d63384;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      margin: 0;
+    }
+
+    header p {
+      font-size: clamp(1.2rem, 2vw, 1.5rem);
+      font-weight: 500;
+      margin-top: 0.5rem;
+    }
+
+    /* Contenedor de las ventanas */
+    .slider {
+      position: relative;
+      width: 100%;
+      max-width: 700px;
+      height: min(50vh, 300px);
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 30px rgba(214, 51, 132, 0.3);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      user-select: none;
+    }
+
+    /* Cada ventana/frase */
+    .slide {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+      color: #d63384;
+      font-size: clamp(1rem, 4vw, 1.3rem);
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 0 1rem;
+      background: #fff0f6;
+      border-radius: 1rem;
+      box-shadow: 0 8px 20px rgba(214, 51, 132, 0.2);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) translateX(100%);
+      transition: none;
+      z-index: 1;
+    }
+
+    /* Estados para animación */
+    .slide.active {
+      pointer-events: auto;
+      opacity: 1;
+      z-index: 10;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+      transform: translate(-50%, -50%) translateX(0);
+    }
+
+    /* Controles */
+    .controls {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    button {
+      background: #d63384;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(214, 51, 132, 0.6);
+      transition: background-color 0.3s ease;
+      user-select: none;
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    button:disabled {
+      background: #f5a6c1;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button:hover:not(:disabled) {
+      background: #b02a6f;
+    }
+
+    /* Indicadores */
+    .indicators {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .indicator {
+      width: 14px;
+      height: 14px;
+      background: #d63384;
+      border-radius: 50%;
+      opacity: 0.5;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+
+    .indicator.active {
+      opacity: 1;
+      box-shadow: 0 0 8px #d63384;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 3rem;
+      font-size: 1rem;
+      color: #555;
+      user-select: none;
+    }
+
+    /* Audio control botón */
+    #audioControl {
+      position: fixed;
+      bottom: calc(1rem + env(safe-area-inset-bottom));
+      right: calc(1rem + env(safe-area-inset-right));
+      background: #d63384;
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(214, 51, 132, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s ease;
+      z-index: 1000;
+    }
+
+    #audioControl:hover {
+      background: #b02a6f;
+    }
+
+    /* Modal bloqueo para activar música */
+    #modalBlock {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      color: white;
+      text-align: center;
+      padding: 2rem;
+      font-size: 1.2rem;
+      flex-direction: column;
+    }
+
+    #modalBlock.hidden {
+      display: none;
+    }
+
+    #modalBlock h2 {
+      margin-bottom: 1rem;
+      font-size: 2rem;
+      color: #ff6fa4;
+      text-shadow: 0 0 10px #ff6fa4;
+    }
+
+    #modalBlock p {
+      margin-bottom: 2rem;
+      max-width: 320px;
+      line-height: 1.4;
+    }
+
+    #modalBlock button {
+      background: #d63384;
+      border: none;
+      padding: 0.8rem 2rem;
+      font-size: 1.3rem;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(214, 51, 132, 0.8);
+      transition: background-color 0.3s ease;
+      color: white;
+      user-select: none;
+    }
+
+    #modalBlock button:hover {
+      background: #b02a6f;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .slider {
+        height: min(40vh, 250px);
+        padding: 1.5rem;
+      }
+      .slide {
+        font-size: clamp(1rem, 5vw, 1.3rem);
+      }
+      button {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+      }
+      #modalBlock {
+        font-size: 1rem;
+        padding: 1rem;
+      }
+      #modalBlock h2 {
+        font-size: 1.5rem;
+      }
+      #modalBlock p {
+        max-width: 260px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .slider {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Para mi amada Mary 💖</h1>
+    <p>Un viaje por palabras que nacen del corazón</p>
+  </header>
+
+  <section class="slider" aria-label="Frases románticas para Mary" id="slider" tabindex="0">
+    <!-- Las frases se generan con JS -->
+  </section>
+
+  <nav class="controls" aria-label="Controles del carrusel">
+    <button id="prevBtn" aria-label="Frase anterior" disabled>← Anterior</button>
+    <button id="nextBtn" aria-label="Frase siguiente">Siguiente →</button>
+  </nav>
+
+  <div class="indicators" role="tablist" aria-label="Indicadores de frases" id="indicators">
+    <!-- Indicadores dinámicos -->
+  </div>
+
+  <footer>
+    Hecho con 💗 por alguien que te ama mucho — <span id="year"></span>
+  </footer>
+
+  <!-- Audio romántico -->
+  <audio id="romanticAudio" loop preload="auto">
+    <source src="eresTu.mp3" type="audio/mpeg" />
+    Tu navegador no soporta audio HTML5.
+  </audio>
+
+  <button id="audioControl" aria-label="Reproducir o pausar música" disabled>
+    ▶️
+  </button>
+
+  <!-- Modal bloqueo para activar música -->
+  <div id="modalBlock" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">Un momento mágico te espera💖</h2>
+    <p>Dale play a la música, amor… y disfruta cada palabra que tengo para ti.🥰</p>
+    <button id="modalPlayBtn">Comenzar el momento mágico💕</button>
+  </div>
+
+  <script>
+    const phrases = [ 
+  "Eres la razón por la que sonrío cada día. 😊💖",
+  "Contigo, todos los momentos se vuelven mágicos. ✨💑",
+  "Tu amor es el mejor regalo que la vida me dio. 🎁❤️",
+  "Mi lugar favorito en el mundo es a tu lado. 🌍💞",
+  "No necesito sueños cuando te tengo a ti. 🌙💘",
+  "Eres la melodía que alegra mi corazón. 🎶💓",
+  "A tu lado entendí lo que es el verdadero amor. 💗👫",
+  "Cada mirada tuya me roba el alma. 👀💖",
+  "Tú haces que mi mundo sea perfecto. 🌸🌎",
+  "Eres mi presente, mi futuro y mi eternidad. ⏳💞",
+  "Tu sonrisa ilumina incluso mis días más grises. 😊☀️",
+  "Amarte es mi aventura favorita. 🗺️💘",
+  "Eres el sueño que nunca quiero despertar. 💤❤️",
+  "En tus brazos encontré mi hogar. 🤗🏠",
+  "Tu voz es la canción que calma mi alma. 🎵💫",
+  "Cada instante contigo es un tesoro. ⏰💎",
+  "Eres mi inspiración y mi alegría. 🌟😊",
+  "A tu lado la vida es un poema sin fin. ✍️💕",
+  "Contigo aprendí a amar sin medida. 📏❤️",
+  "Tu mirada es mi refugio y mi paz. 👁️🕊️",
+  "Eres el sol que hace brillar mis mañanas. 🌞💓",
+  "Sin ti, todo perdería color. 🌈💔",
+  "Tus abrazos son mi lugar seguro. 🤗💞",
+  "Eres la razón de mis mejores días. 📅❤️",
+  "Amarte es mi destino y mi bendición. 🎯🙏",
+  "Eres la chispa que enciende mi corazón. 🔥💖",
+  "Contigo, el tiempo se detiene y todo es perfecto. ⏳💘",
+  "Tus besos son magia que transforma mi mundo. 💋✨",
+  "Eres mi sueño hecho realidad. 🌠💗",
+  "A tu lado aprendí que el amor es eterno. 🔄💞",
+  "Tu amor es mi motor y mi fuerza. 💪❤️",
+  "Eres la estrella que guía mis pasos. 🌟👣",
+  "En ti encontré mi paz y mi alegría. 🕊️😊",
+  "Cada día contigo es un regalo divino. 📆🎁",
+  "Eres mi alma gemela y mi mejor amiga. 💞👭",
+  "Tu sonrisa es la luz que nunca se apaga. 😊🔆",
+  "Amarte es lo más hermoso que me ha pasado. 🌸💖",
+  "Eres mi calma en medio de la tormenta. 🌧️🫶",
+  "Cada latido de mi corazón es por ti. ❤️🫀",
+  "Contigo, la vida es un viaje maravilloso. ✈️💘",
+  "Tu amor llena cada rincón de mi ser. 💗🏠",
+  "Eres la razón por la que creo en los milagros. ✨🙏",
+  "A tu lado soy la mejor versión de mí mismo. 🧍‍♂️💪❤️",
+  "Eres mi sol, mi luna y todas mis estrellas. 🌞🌜⭐",
+  "Tu amor es la melodía que siempre quiero escuchar. 🎼💖",
+  "Eres mi refugio cuando el mundo es duro. 🛡️💞",
+  "Contigo aprendí lo que significa amar de verdad. ❤️📖",
+  "Tu felicidad es mi mayor deseo. 🥺🎁",
+  "Eres el regalo más precioso que la vida me dio. 🎁👑"
+];
+    const slider = document.getElementById('slider');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const indicators = document.getElementById('indicators');
+    const audio = document.getElementById('romanticAudio');
+    const audioControl = document.getElementById('audioControl');
+    const modal = document.getElementById('modalBlock');
+    const modalPlayBtn = document.getElementById('modalPlayBtn');
+
+    let currentIndex = 0;
+    let isTransitioning = false;
+
+    // Crear slides e indicadores
+    function createSlides() {
+      phrases.forEach((text, index) => {
+        const slide = document.createElement('div');
+        slide.classList.add('slide');
+        if (index === 0) slide.classList.add('active');
+        slide.setAttribute('role', 'tabpanel');
+        slide.setAttribute('aria-hidden', index === 0 ? 'false' : 'true');
+        slide.textContent = text;
+        slider.appendChild(slide);
+
+        const indicator = document.createElement('button');
+        indicator.classList.add('indicator');
+        if (index === 0) indicator.classList.add('active');
+        indicator.setAttribute('role', 'tab');
+        indicator.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+        indicator.setAttribute('aria-controls', `slide-${index}`);
+        indicator.setAttribute('tabindex', index === 0 ? '0' : '-1');
+        indicator.addEventListener('click', () => goToSlide(index));
+        indicators.appendChild(indicator);
+      });
+    }
+
+    // Actualizar controles
+    function updateControls() {
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === phrases.length - 1;
+
+      const slides = slider.querySelectorAll('.slide');
+      const indicatorButtons = indicators.querySelectorAll('button');
+      slides.forEach((slide, i) => {
+        slide.setAttribute('aria-hidden', i === currentIndex ? 'false' : 'true');
+        slide.classList.toggle('active', i === currentIndex);
+      });
+      indicatorButtons.forEach((btn, i) => {
+        btn.classList.toggle('active', i === currentIndex);
+        btn.setAttribute('aria-selected', i === currentIndex ? 'true' : 'false');
+        btn.setAttribute('tabindex', i === currentIndex ? '0' : '-1');
+      });
+    }
+
+    // Cambiar slide con animación
+    function goToSlide(index) {
+      if (isTransitioning || index === currentIndex) return;
+      isTransitioning = true;
+
+      const slides = slider.querySelectorAll('.slide');
+      const currentSlide = slides[currentIndex];
+      const nextSlide = slides[index];
+
+      const forward = index > currentIndex;
+
+      currentSlide.classList.remove('active');
+      currentSlide.style.transition = 'transform 0.6s ease, opacity 0.6s ease';
+      currentSlide.style.transform = `translate(-50%, -50%) translateX(${forward ? '-100%' : '100%'})`;
+      currentSlide.style.opacity = '0';
+
+      nextSlide.style.transition = 'none';
+      nextSlide.style.transform = `translate(-50%, -50%) translateX(${forward ? '100%' : '-100%'})`;
+      nextSlide.style.opacity = '0';
+      nextSlide.classList.add('active');
+
+      // Reflow
+      nextSlide.offsetHeight;
+
+      nextSlide.style.transition = 'transform 0.6s ease, opacity 0.6s ease';
+      nextSlide.style.transform = 'translate(-50%, -50%) translateX(0)';
+      nextSlide.style.opacity = '1';
+
+      setTimeout(() => {
+        currentSlide.style.transition = '';
+        currentSlide.style.transform = '';
+        currentSlide.style.opacity = '';
+        isTransitioning = false;
+        currentIndex = index;
+        updateControls();
+      }, 600);
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) goToSlide(currentIndex - 1);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < phrases.length - 1) goToSlide(currentIndex + 1);
+    });
+
+    // Control audio desde botón principal
+    audioControl.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+        audioControl.textContent = '⏸️';
+        audioControl.setAttribute('aria-label', 'Pausar música');
+      } else {
+        audio.pause();
+        audioControl.textContent = '▶️';
+        audioControl.setAttribute('aria-label', 'Reproducir música');
+      }
+    });
+
+    // Modal: activar música para continuar
+    modalPlayBtn.addEventListener('click', () => {
+      audio.play().then(() => {
+        // Si pudo reproducir, ocultar modal y habilitar controles
+        modal.classList.add('hidden');
+        audioControl.disabled = false;
+        audioControl.textContent = '⏸️';
+        audioControl.setAttribute('aria-label', 'Pausar música');
+      }).catch(() => {
+        alert("Por favor, permite la reproducción automática de audio para continuar.");
+      });
+    });
+
+    // Iniciar
+    createSlides();
+    updateControls();
+
+    // Año en footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
